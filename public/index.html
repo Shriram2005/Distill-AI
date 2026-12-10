@@ -1,61 +1,724 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8f8f5">
-  <meta name="description" content="Distill turns the main text of a public webpage into a short, readable summary with Gemini.">
-  <title>Distill — Web summarizer</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090B15">
+  <meta name="description" content="Distill extracts the main prose from any public webpage and summarizes it into a crisp, focused brief with Gemini AI.">
+  <title>Distill — Turn any webpage into clear signal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-  <symbol id="layers" viewBox="0 0 32 32"><path d="m2 9 14-7 14 7-14 7zm0 7 4-2 10 5 10-5 4 2-14 7zm0 7 4-2 10 5 10-5 4 2-14 7z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="link" viewBox="0 0 24 24"><path d="m10 13.9 4-4M8.3 15.7l-1 1a3.5 3.5 0 0 1-5-5l4.5-4.5a3.5 3.5 0 0 1 5 0m0 9.6a3.5 3.5 0 0 0 5 0l4.5-4.5a3.5 3.5 0 0 0-5-5l-1 1" transform="rotate(-7 12 12)"/></symbol>
-  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c1.5 6 4 8.5 10 10-6 1.5-8.5 4-10 10-1.5-6-4-8.5-10-10 6-1.5 8.5-4 10-10Z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="doc" viewBox="0 0 24 24"><path d="M6 2.8h8.5L19 7.5v13.7H6zM14 3v5h5M9 12h7M9 16h5"/></symbol>
-  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
-  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
-  <symbol id="stack" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
-  <symbol id="cursor" viewBox="0 0 24 24"><path d="m4 3 6 17 3-7 7-3z"/></symbol>
-</defs></svg>
-<header><div class="frame topbar">
-  <a class="brand" href="/" aria-label="Distill home"><svg><use href="#layers"/></svg>Distill</a>
-  <nav aria-label="Main"><a href="#workspace" class="current" aria-current="page">Workspace</a><button id="help-open">How it works</button></nav>
-  <span class="powered"><svg class="icon"><use href="#spark"/></svg> Powered by <b>Gemini</b></span>
-</div></header>
-<main class="frame">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-grid"></div>
-  <div class="hero-copy">
-    <span class="eyebrow"><svg class="icon"><use href="#globe"/></svg> AI WEB SUMMARIZER</span>
-    <h1 id="hero-title">Less noise.<br><em>More signal.</em></h1>
-    <p>Turn any public webpage into a clear, concise<br class="desktop-break"> summary with the help of Gemini AI.</p>
-  </div>
-  <img class="hero-art" src="/orbit.webp" alt="" width="760" height="450">
-  <i class="registration tl"></i><i class="registration tr"></i><i class="registration bl"></i><i class="registration br"></i>
-</section>
-<section id="workspace" class="workspace" aria-label="Summarizer workspace">
-  <article class="card input-card">
-    <div class="card-heading"><span class="icon-tile"><svg class="icon"><use href="#link"/></svg></span><h2>Source URL</h2></div>
-    <p class="card-desc">Paste the webpage you’d like to summarize.</p>
-    <form id="source-form" novalidate>
-      <label for="url">Webpage URL</label>
-      <div class="url-field"><svg class="icon"><use href="#globe"/></svg><input id="url" name="url" type="url" inputmode="url" placeholder="https://example.com/article" autocomplete="url" required maxlength="4096" aria-describedby="url-error"></div>
-      <p id="url-error" class="error" role="alert" hidden></p>
-      <button class="primary" id="submit" type="submit"><svg class="icon"><use href="#spark"/></svg><span>Summarize</span></button>
-    </form>
-    <div class="examples"><span>Try an example</span><button data-url="https://en.wikipedia.org/wiki/Overview_effect">Wikipedia</button><button data-url="https://science.nasa.gov/earth/facts/">NASA</button></div>
-  </article>
-  <article class="card output-card" aria-labelledby="output-title">
-    <div class="output-head"><div class="card-heading"><span class="icon-tile"><svg class="icon"><use href="#doc"/></svg></span><h2 id="output-title">Summary</h2></div>
-      <span id="status" class="status">Awaiting URL</span></div>
-    <div id="output" aria-live="polite" aria-atomic="true">
-      <div class="empty"><div class="paper-icon"><i></i><svg class="icon"><use href="#doc"/></svg></div><h3>Your summary will appear here</h3><p>Add a URL and select Summarize to get started.</p></div>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-brand" viewBox="0 0 32 32">
+        <path d="M4 10.5 16 4.5l12 6-12 6-12-6Z" fill="currentColor" stroke="none"/>
+        <path d="M4 16.5 8 14.5l8 4 8-4 4 2-12 6-12-6Z" fill="currentColor" opacity="0.72" stroke="none"/>
+        <path d="M4 22.5 8 20.5l8 4 8-4 4 2-12 6-12-6Z" fill="currentColor" opacity="0.44" stroke="none"/>
+      </symbol>
+      <symbol id="icon-dots" viewBox="0 0 14 14">
+        <rect x="1" y="1" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="5.8" y="1" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="10.6" y="1" width="2.4" height="2.4" rx="0.5" fill="currentColor" opacity="0.45" stroke="none"/>
+        <rect x="1" y="5.8" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="5.8" y="5.8" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="10.6" y="5.8" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="1" y="10.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" opacity="0.45" stroke="none"/>
+        <rect x="5.8" y="10.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+        <rect x="10.6" y="10.6" width="2.4" height="2.4" rx="0.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+        <path d="M12 19V5M6 11l6-6 6 6"/>
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 2c1.4 5.8 4.2 8.6 10 10-5.8 1.4-8.6 4.2-10 10-1.4-5.8-4.2-8.6-10-10 5.8-1.4 8.6-4.2 10-10Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <ellipse cx="12" cy="12" rx="4" ry="9"/>
+        <path d="M3 12h18"/>
+      </symbol>
+      <symbol id="icon-doc" viewBox="0 0 24 24">
+        <path d="M6 2.8h8.5L19 7.5v13.7H6zM14 3v5h5M9 12h7M9 16h5"/>
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M16 8V3H3v13h5"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="M5 12.5 9.5 17 19 7.5"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 2.5 4.5 5.8v5.7c0 4.9 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.6 7.5-10.5V5.8L12 2.5Z"/>
+        <path d="m9.2 12 2 2 4-4"/>
+      </symbol>
+      <symbol id="icon-redirect" viewBox="0 0 24 24">
+        <path d="M7 7h10v10M7 17 17 7"/>
+        <circle cx="5.5" cy="18.5" r="1.5"/>
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </symbol>
+      <symbol id="icon-eye-off" viewBox="0 0 24 24">
+        <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-3.3 4.3M6.6 6.6A16.5 16.5 0 0 0 2 12s3.5 7 10 7a10.2 10.2 0 0 0 5.4-1.5"/>
+      </symbol>
+      <symbol id="icon-paste" viewBox="0 0 24 24">
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+        <rect x="8" y="2" width="8" height="4" rx="1"/>
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Top Editorial Announcement Strip -->
+  <div class="announce-bar" data-nav-theme="dark">
+    <div class="frame announce-inner">
+      <span class="announce-dot" aria-hidden="true"></span>
+      <p>Distill 2.0 · Readability + Gemini<span class="announce-extra"> · Zero tracking</span></p>
+      <button type="button" class="announce-link" id="open-agent-top">Inspect API Spec <svg class="icon"><use href="#icon-arrow"/></svg></button>
     </div>
-  </article>
-</section>
-</main>
-<footer class="frame"><span><svg class="icon"><use href="#layers"/></svg> Distill</span><span>Web summarizer</span></footer>
-<dialog id="help"><div class="dialog-head"><h2>How it works</h2><button id="help-close" aria-label="Close">×</button></div><ol><li><b>Paste a public URL.</b> Choose a webpage with readable text, such as a news article or blog post.</li><li><b>Select Summarize.</b> Distill reads the main content and sends the extracted text to Gemini.</li><li><b>Read your summary.</b> Copy the result or open the source to explore further.</li></ol></dialog>
-</body></html>
+  </div>
+
+  <!-- Adaptive Floating Header -->
+  <header class="site-header" id="site-header" data-theme="dark">
+    <div class="header-scrim" aria-hidden="true"></div>
+    <div class="frame header-inner">
+      <a class="brand" href="#hero" aria-label="Distill home">
+        <svg class="brand-mark" aria-hidden="true"><use href="#icon-brand"/></svg>
+        <span>Distill</span>
+      </a>
+
+      <nav class="nav-pill" aria-label="Main navigation">
+        <a href="#workspace" class="nav-item" data-nav-link="workspace">Workspace</a>
+        <a href="#pipeline" class="nav-item" data-nav-link="pipeline">Pipeline</a>
+        <a href="#architecture" class="nav-item" data-nav-link="architecture">Architecture</a>
+        <a href="#security" class="nav-item" data-nav-link="security">Security</a>
+        <button type="button" class="nav-item nav-btn" id="help-open">How it works</button>
+        <a href="#hero" class="nav-pill-cta" id="nav-docked-cta">Paste URL <svg class="icon"><use href="#icon-arrow-up"/></svg></a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="header-secondary" id="header-agent-btn">Agent view</button>
+        <a href="#hero" class="header-cta" id="header-cta">Try Distill</a>
+      </div>
+
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-open" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <svg class="icon"><use href="#icon-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="mobile-drawer-head">
+        <span class="brand"><svg class="brand-mark"><use href="#icon-brand"/></svg>Distill</span>
+        <button type="button" class="icon-btn" id="mobile-menu-close" aria-label="Close navigation menu">
+          <svg class="icon"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+      <div class="mobile-drawer-links">
+        <a href="#workspace">Workspace</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#security">Security</a>
+        <button type="button" id="mobile-help-open">How it works</button>
+        <button type="button" id="mobile-agent-open">Agent API Spec</button>
+      </div>
+      <a href="#hero" class="mobile-drawer-cta" id="mobile-try-cta">Summarize a URL</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="hero" data-nav-theme="dark" aria-labelledby="hero-title">
+      <img class="hero-bg" src="/hero-atmosphere.jpg" alt="" width="1920" height="1080">
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <canvas class="hero-canvas" id="hero-dots" aria-hidden="true"></canvas>
+
+      <div class="frame hero-content">
+        <div class="eyebrow eyebrow-light">
+          <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+          <span>AI WEB SUMMARIZER · POWERED BY GEMINI</span>
+        </div>
+
+        <h1 id="hero-title">
+          Turn any webpage into <br class="desktop-break"><em>clear signal.</em>
+        </h1>
+
+        <p class="hero-sub">
+          Extract the core article from any public URL and distill it into a crisp, <br class="desktop-break">verified 100-word brief in seconds.
+        </p>
+
+        <!-- Product-Led Frosted Glass URL Bar -->
+        <div class="hero-input-wrap">
+          <form id="source-form" class="glass-url-bar" novalidate>
+            <label class="sr-only" for="url">Webpage URL</label>
+            <span class="url-prefix" aria-hidden="true">
+              <svg class="icon"><use href="#icon-globe"/></svg>
+            </span>
+            <input
+              id="url"
+              name="url"
+              type="url"
+              inputmode="url"
+              placeholder="https://example.com/article"
+              autocomplete="url"
+              required
+              maxlength="4096"
+              aria-describedby="url-error"
+            >
+            <div class="url-bar-controls">
+              <button type="button" class="bar-chip-btn" id="paste-url" title="Paste URL from clipboard" aria-label="Paste URL from clipboard">
+                <svg class="icon"><use href="#icon-paste"/></svg>
+                <span>Paste</span>
+              </button>
+              <span class="kbd-hint" id="kbd-hint" aria-hidden="true">/</span>
+              <button class="hero-submit" id="submit" type="submit">
+                <svg class="icon"><use href="#icon-spark"/></svg>
+                <span>Summarize</span>
+              </button>
+            </div>
+          </form>
+          <p id="url-error" class="url-error" role="alert" hidden></p>
+
+          <div class="hero-examples">
+            <span class="examples-label">Try an example</span>
+            <button type="button" class="example-chip" data-url="https://en.wikipedia.org/wiki/Overview_effect">Wikipedia · Overview effect</button>
+            <button type="button" class="example-chip" data-url="https://science.nasa.gov/earth/facts/">NASA · Earth facts</button>
+            <button type="button" class="example-chip" data-url="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">MDN · Fetch API</button>
+          </div>
+        </div>
+
+        <!-- Bottom Proof Strip -->
+        <div class="hero-proof">
+          <p class="hero-proof-caption">Stateless extraction · SSRF-hardened fetch · Zero database or cookies</p>
+          <div class="proof-marquee" aria-hidden="true">
+            <div class="proof-track">
+              <span>Mozilla Readability</span>
+              <span class="proof-sep">·</span>
+              <span>Linkedom DOM</span>
+              <span class="proof-sep">·</span>
+              <span>Public-IP Socket Guard</span>
+              <span class="proof-sep">·</span>
+              <span>3 MiB Stream Cap</span>
+              <span class="proof-sep">·</span>
+              <span>48k Excerpt Sampling</span>
+              <span class="proof-sep">·</span>
+              <span>Gemini Flash-Lite</span>
+              <span class="proof-sep">·</span>
+              <span>Mozilla Readability</span>
+              <span class="proof-sep">·</span>
+              <span>Linkedom DOM</span>
+              <span class="proof-sep">·</span>
+              <span>Public-IP Socket Guard</span>
+              <span class="proof-sep">·</span>
+              <span>3 MiB Stream Cap</span>
+              <span class="proof-sep">·</span>
+              <span>48k Excerpt Sampling</span>
+              <span class="proof-sep">·</span>
+              <span>Gemini Flash-Lite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pixel Mosaic Transition: Hero (#090B15) -> Workspace (#FDFCFC) -->
+    <div class="pixel-divider" data-pixel-divider data-from="#090B15" data-seed="1" aria-hidden="true"></div>
+
+    <!-- Section 1: Live Reader Workspace -->
+    <section id="workspace" class="section-light workspace-section" data-nav-theme="light" aria-labelledby="output-title">
+      <div class="frame">
+        <div class="workspace-header">
+          <div>
+            <div class="eyebrow eyebrow-dark">
+              <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+              <span>LIVE READER WORKSPACE</span>
+            </div>
+            <h2 id="output-title" class="section-heading">Your distilled brief, ready to read.</h2>
+          </div>
+          <div class="workspace-meta">
+            <span id="status" class="status-pill" data-state="idle">Awaiting URL</span>
+          </div>
+        </div>
+
+        <div class="browser-shell">
+          <div class="browser-chrome">
+            <div class="traffic-lights" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="chrome-address">
+              <svg class="icon"><use href="#icon-lock"/></svg>
+              <span id="chrome-url">distill.app / workspace</span>
+            </div>
+            <div class="chrome-tabs" role="tablist" aria-label="Output view mode">
+              <button type="button" class="chrome-tab is-active" role="tab" aria-selected="true" id="tab-brief">Brief</button>
+              <button type="button" class="chrome-tab" role="tab" aria-selected="false" id="tab-details">Pipeline log</button>
+            </div>
+          </div>
+
+          <div class="browser-body">
+            <div id="output" aria-live="polite" aria-atomic="true">
+              <div class="empty-stage">
+                <div class="paper-stack" aria-hidden="true">
+                  <div class="paper-back"></div>
+                  <div class="paper-front">
+                    <svg class="icon"><use href="#icon-doc"/></svg>
+                  </div>
+                </div>
+                <h3>Paste any public URL above to begin</h3>
+                <p>Distill strips navigation, scripts, and sidebars, then produces a grounded summary of up to 100 words.</p>
+                <div class="empty-actions">
+                  <button type="button" class="btn-secondary" id="focus-hero-btn">Enter a URL <svg class="icon"><use href="#icon-arrow-up"/></svg></button>
+                  <button type="button" class="btn-ghost" id="try-sample-btn">Run Wikipedia example</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="pipeline-log-panel" class="pipeline-log-panel" hidden>
+              <div class="log-grid" id="log-grid">
+                <div class="log-row">
+                  <span class="log-key">INPUT VALIDATION</span>
+                  <span class="log-val" id="log-validation">Standard HTTP(S) · Public unicast IP check · Max 4,096 chars</span>
+                </div>
+                <div class="log-row">
+                  <span class="log-key">EXTRACTION ENGINE</span>
+                  <span class="log-val" id="log-extraction">Linkedom DOM cleanup + Mozilla Readability (min 80 chars, 3 MiB cap)</span>
+                </div>
+                <div class="log-row">
+                  <span class="log-key">SAMPLING BUDGET</span>
+                  <span class="log-val" id="log-sampling">Full text up to 48,000 chars, or 8 even excerpts across long reads</span>
+                </div>
+                <div class="log-row">
+                  <span class="log-key">SYNTHESIS MODEL</span>
+                  <span class="log-val" id="log-model">Gemini text generation · ≤ 100 words · Plain text · 35s timeout</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session History Rail -->
+        <div class="history-bar" id="history-bar" hidden>
+          <div class="history-head">
+            <span class="history-title"><svg class="icon"><use href="#icon-clock"/></svg> Recent session briefs</span>
+            <button type="button" class="history-clear" id="history-clear">Clear history</button>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive 4-Step Pipeline Walkthrough -->
+    <section id="pipeline" class="section-light pipeline-section" data-nav-theme="light" aria-labelledby="pipeline-title">
+      <div class="frame">
+        <div class="section-intro-center">
+          <div class="eyebrow eyebrow-dark">
+            <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+            <span>PRODUCT WALKTHROUGH</span>
+          </div>
+          <h2 id="pipeline-title" class="wipe-heading" data-wipe>
+            You bring the link.<br>
+            <span class="wipe-target">Distill clears the noise.</span>
+          </h2>
+          <p class="section-sub">Every request passes through a deterministic four-stage extraction and verification pipeline before Gemini writes a single word.</p>
+        </div>
+
+        <div class="walkthrough-grid">
+          <div class="stepper-col" role="tablist" aria-label="Distillation pipeline steps">
+            <div class="stepper-track" aria-hidden="true">
+              <div class="stepper-indicator" id="stepper-indicator"></div>
+            </div>
+
+            <button type="button" class="step-item is-active" data-step="0" role="tab" aria-selected="true">
+              <span class="step-num">01</span>
+              <div class="step-copy">
+                <h3>SSRF-safe fetch &amp; validation</h3>
+                <p>Enforces public HTTP(S) on standard ports, resolves DNS once at socket connect time, and revalidates up to 5 redirect hops.</p>
+              </div>
+            </button>
+
+            <button type="button" class="step-item" data-step="1" role="tab" aria-selected="false">
+              <span class="step-num">02</span>
+              <div class="step-copy">
+                <h3>DOM noise removal</h3>
+                <p>Strips scripts, styles, navigation bars, footers, sidebars, forms, and hidden elements inside Linkedom before parsing.</p>
+              </div>
+            </button>
+
+            <button type="button" class="step-item" data-step="2" role="tab" aria-selected="false">
+              <span class="step-num">03</span>
+              <div class="step-copy">
+                <h3>Readability &amp; smart sampling</h3>
+                <p>Mozilla Readability isolates the primary article prose. Pages over 48,000 characters are sampled evenly across 8 segments.</p>
+              </div>
+            </button>
+
+            <button type="button" class="step-item" data-step="3" role="tab" aria-selected="false">
+              <span class="step-num">04</span>
+              <div class="step-copy">
+                <h3>Grounded Gemini distillation</h3>
+                <p>Source content is isolated as untrusted input and distilled into one or two plain-text paragraphs of at most 100 words.</p>
+              </div>
+            </button>
+          </div>
+
+          <div class="stage-col">
+            <div class="stage-frame">
+              <img class="stage-backdrop" src="/ocean-horizon.jpg" alt="" width="1920" height="1080">
+              <div class="stage-dots" aria-hidden="true"></div>
+              <div class="stage-window" id="stage-window">
+                <div class="stage-window-bar">
+                  <div class="traffic-lights" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <span class="stage-window-label" id="stage-label">01 / URL &amp; SOCKET GUARD</span>
+                  <span class="stage-badge" id="stage-badge">VERIFIED</span>
+                </div>
+                <div class="stage-window-body" id="stage-body">
+                  <!-- Populated interactively by app.js, with initial SSR fallback -->
+                  <div class="stage-code-card">
+                    <div class="stage-metric-row"><span>Protocol</span><strong>HTTPS (443)</strong></div>
+                    <div class="stage-metric-row"><span>DNS Unicast Check</span><strong class="ok">Public IP Verified</strong></div>
+                    <div class="stage-metric-row"><span>Stream Cap</span><strong>3.0 MiB / 14s timeout</strong></div>
+                    <div class="stage-metric-row"><span>Redirects</span><strong>Revalidated per hop (max 5)</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Performance & Craft Bento Grid -->
+    <section class="section-light bento-section" data-nav-theme="light" aria-labelledby="bento-title">
+      <div class="frame">
+        <div class="section-head-split">
+          <div>
+            <div class="eyebrow eyebrow-dark">
+              <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+              <span>ENGINEERED BOUNDS</span>
+            </div>
+            <h2 id="bento-title" class="section-heading">Fast, bounded, and predictable.</h2>
+          </div>
+          <p class="section-head-note">No bloated client bundles, no database overhead, and strict server-side resource limits.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-dark-card">
+            <div class="bento-dark-dots" aria-hidden="true"></div>
+            <span class="bento-tag">SINGLE-FUNCTION ARCHITECTURE</span>
+            <h3>One lean Node.js handler powers both local dev and serverless production.</h3>
+            <p>Distill runs without external state, cookies, or tracking scripts. Pages are fetched with strict byte and time budgets, parsed cleanly in memory, and discarded right after summarization.</p>
+            <div class="bento-dark-footer">
+              <a href="#architecture" class="pill-white-btn">View system flow <svg class="icon"><use href="#icon-arrow"/></svg></a>
+            </div>
+          </article>
+
+          <div class="bento-stats-col">
+            <article class="stat-card">
+              <div class="stat-num">&le;100</div>
+              <div class="stat-copy">
+                <h4>Word ceiling</h4>
+                <p>Concise one-to-two paragraph briefs with concrete facts and zero markdown fluff.</p>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-num">3 MiB</div>
+              <div class="stat-copy">
+                <h4>Stream download limit</h4>
+                <p>Bounded response streaming with a 14s fetch timeout and 35s model deadline.</p>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-num">48k</div>
+              <div class="stat-copy">
+                <h4>Character sampling budget</h4>
+                <p>Long-form pages are sampled evenly across 8 windows from intro to conclusion.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pixel Mosaic Transition: Bento (#FDFCFC) -> Architecture (#1F2326) -->
+    <div class="pixel-divider" data-pixel-divider data-from="#FDFCFC" data-seed="2" aria-hidden="true"></div>
+
+    <!-- Section 4: Dark Architectural Circuit Flow -->
+    <section id="architecture" class="section-dark flow-section" data-nav-theme="dark" aria-labelledby="flow-title">
+      <div class="flow-dot-bg" aria-hidden="true"></div>
+      <div class="frame flow-inner">
+        <div class="section-intro-center">
+          <div class="eyebrow eyebrow-light">
+            <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+            <span>SYSTEM ARCHITECTURE</span>
+          </div>
+          <h2 id="flow-title" class="flow-heading">Distill turns raw HTML…</h2>
+        </div>
+
+        <div class="circuit-grid" id="circuit-grid">
+          <article class="circuit-node is-lit" data-node="0">
+            <span class="node-code">01 / GUARD</span>
+            <h3>URL &amp; DNS Filter</h3>
+            <p>Blocks private IP ranges, loopback, non-standard ports, and embedded credentials.</p>
+          </article>
+          <div class="circuit-trace" aria-hidden="true"><span></span></div>
+
+          <article class="circuit-node" data-node="1">
+            <span class="node-code">02 / PARSE</span>
+            <h3>DOM Sanitizer</h3>
+            <p>Removes nav, ads, scripts, forms, and hidden nodes before Readability scoring.</p>
+          </article>
+          <div class="circuit-trace" aria-hidden="true"><span></span></div>
+
+          <article class="circuit-node" data-node="2">
+            <span class="node-code">03 / SAMPLE</span>
+            <h3>Excerpt Windowing</h3>
+            <p>Extracts full text or samples 8 balanced slices across massive articles.</p>
+          </article>
+          <div class="circuit-trace" aria-hidden="true"><span></span></div>
+
+          <article class="circuit-node" data-node="3">
+            <span class="node-code">04 / SYNTHESIS</span>
+            <h3>Gemini Brief</h3>
+            <p>Generates plain-text prose grounded strictly in the extracted page body.</p>
+          </article>
+        </div>
+
+        <p class="flow-terminus">…into pure insight.</p>
+      </div>
+    </section>
+
+    <!-- Pixel Mosaic Transition: Architecture (#1F2326) -> Compare (#FDFCFC) -->
+    <div class="pixel-divider" data-pixel-divider data-from="#1F2326" data-seed="3" aria-hidden="true"></div>
+
+    <!-- Section 5: Before vs. After Comparison -->
+    <section class="section-light compare-section" data-nav-theme="light" aria-labelledby="compare-title">
+      <div class="frame">
+        <div class="section-intro-center">
+          <div class="eyebrow eyebrow-dark">
+            <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+            <span>BEFORE &amp; AFTER</span>
+          </div>
+          <h2 id="compare-title" class="wipe-heading" data-wipe>
+            Once you read without noise,<br>
+            <span class="wipe-target">you’ll never go back.</span>
+          </h2>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card compare-before">
+            <div class="compare-label">RAW WEBPAGE</div>
+            <ul class="friction-list">
+              <li><span>Cookie &amp; consent walls</span><span class="friction-tag">BLOCKED VIEW</span></li>
+              <li><span>Sticky navbars &amp; newsletter popups</span><span class="friction-tag">CLUTTER</span></li>
+              <li><span>Related links &amp; sidebar promos</span><span class="friction-tag">NOISE</span></li>
+              <li><span>2,500+ words before the main point</span><span class="friction-tag">8 MIN READ</span></li>
+            </ul>
+          </div>
+
+          <div class="compare-card compare-after">
+            <img class="compare-after-bg" src="/ocean-horizon.jpg" alt="" width="1920" height="1080">
+            <div class="compare-label compare-label-light">WITH DISTILL</div>
+            <div class="compare-glass-pill">
+              <svg class="icon"><use href="#icon-spark"/></svg>
+              <span>84-word clean brief · Ready in seconds</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Security & Reliability Grid -->
+    <section id="security" class="section-light security-section" data-nav-theme="light" aria-labelledby="security-title">
+      <div class="frame security-grid">
+        <div class="security-intro">
+          <div class="eyebrow eyebrow-dark">
+            <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+            <span>SECURITY &amp; PRIVACY</span>
+          </div>
+          <h2 id="security-title" class="section-heading">Hardened at every hop. Stateless from end to end.</h2>
+          <p>Designed to fetch untrusted public URLs safely without exposing internal infrastructure or storing reader history on a server.</p>
+        </div>
+
+        <div class="security-cards">
+          <article class="sec-card">
+            <div class="sec-icon"><svg class="icon"><use href="#icon-shield"/></svg></div>
+            <h3>Public-IP socket pinning</h3>
+            <p>DNS answers are verified as public unicast addresses and passed straight to the socket to prevent DNS rebinding.</p>
+          </article>
+          <article class="sec-card">
+            <div class="sec-icon"><svg class="icon"><use href="#icon-redirect"/></svg></div>
+            <h3>Redirect revalidation</h3>
+            <p>Every HTTP redirect target is re-validated against private-network and port rules before following the next hop.</p>
+          </article>
+          <article class="sec-card">
+            <div class="sec-icon"><svg class="icon"><use href="#icon-lock"/></svg></div>
+            <h3>Prompt isolation</h3>
+            <p>Page titles and extracted text are framed explicitly as untrusted material so embedded page instructions are ignored.</p>
+          </article>
+          <article class="sec-card">
+            <div class="sec-icon"><svg class="icon"><use href="#icon-eye-off"/></svg></div>
+            <h3>Zero server storage</h3>
+            <p>No database, no analytics cookies, and no persisted logs—recent briefs stay strictly in your own browser session.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="cta-banner-wrap" data-nav-theme="dark" aria-labelledby="cta-title">
+      <div class="frame">
+        <div class="cta-banner">
+          <img class="cta-banner-bg" src="/ocean-horizon.jpg" alt="" width="1920" height="1080">
+          <div class="cta-banner-scrim" aria-hidden="true"></div>
+          <div class="cta-banner-content">
+            <div class="eyebrow eyebrow-light">
+              <svg class="dot-grid" aria-hidden="true"><use href="#icon-dots"/></svg>
+              <span>READY TO DISTILL</span>
+            </div>
+            <h2 id="cta-title">A calmer way to read<br>the open web.</h2>
+            <div class="cta-banner-actions">
+              <a href="#hero" class="pill-white-btn" id="cta-focus-top">Summarize a URL <svg class="icon"><use href="#icon-arrow-up"/></svg></a>
+              <button type="button" class="pill-glass-btn" id="cta-how-btn">How it works</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dark Footer -->
+  <footer class="site-footer" data-nav-theme="dark">
+    <div class="frame footer-top">
+      <div class="footer-brand-col">
+        <a class="brand brand-footer" href="#hero">
+          <svg class="brand-mark" aria-hidden="true"><use href="#icon-brand"/></svg>
+          <span>Distill</span>
+        </a>
+        <p class="footer-tagline">Extract the main text of any public webpage and turn it into a concise brief with Gemini AI.</p>
+        <div class="footer-powered">
+          <svg class="icon"><use href="#icon-spark"/></svg>
+          <span>Powered by <strong>Gemini</strong></span>
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>PRODUCT</h4>
+          <a href="#hero">Summarize URL</a>
+          <a href="#workspace">Reader Workspace</a>
+          <a href="#pipeline">4-Step Pipeline</a>
+        </div>
+        <div class="footer-col">
+          <h4>PLATFORM</h4>
+          <a href="#architecture">System Architecture</a>
+          <a href="#security">SSRF &amp; Security</a>
+          <button type="button" id="footer-help-btn">How it works</button>
+        </div>
+        <div class="footer-col">
+          <h4>DEVELOPERS</h4>
+          <button type="button" id="footer-agent-btn">Agent / API Spec</button>
+          <a href="#workspace" id="footer-log-link">Pipeline Limits</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame footer-bottom">
+      <span>Distill · Open Web Summarizer</span>
+      <span>HTML &amp; Plain Text · Max 3 MiB · ≤ 100-word brief</span>
+    </div>
+  </footer>
+
+  <!-- Floating Bottom-Right HUMAN | AGENT Switcher -->
+  <div class="mode-switcher" role="group" aria-label="View mode switcher">
+    <button type="button" class="mode-btn is-active" data-mode="human" aria-pressed="true">HUMAN</button>
+    <button type="button" class="mode-btn" data-mode="agent" aria-pressed="false">AGENT</button>
+  </div>
+
+  <!-- How It Works Modal -->
+  <dialog id="help" class="modal-dialog" aria-labelledby="help-title">
+    <div class="dialog-head">
+      <div>
+        <span class="dialog-eyebrow">GUIDE</span>
+        <h2 id="help-title">How Distill works</h2>
+      </div>
+      <button type="button" id="help-close" class="icon-btn" aria-label="Close guide">
+        <svg class="icon"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <ol class="guide-steps">
+      <li>
+        <strong>Paste a public URL</strong>
+        <span>Choose any public HTML or plain-text webpage—such as an article, documentation page, or research summary.</span>
+      </li>
+      <li>
+        <strong>Extract &amp; sample cleanly</strong>
+        <span>Distill verifies the public IP, strips navigation, scripts, and footers, and runs Mozilla Readability to isolate main prose.</span>
+      </li>
+      <li>
+        <strong>Read your 100-word brief</strong>
+        <span>Gemini distills the text into one or two plain-text paragraphs you can copy, inspect, or revisit in your session history.</span>
+      </li>
+    </ol>
+  </dialog>
+
+  <!-- Agent / Machine-Readable API Drawer Dialog -->
+  <dialog id="agent-dialog" class="modal-dialog modal-agent" aria-labelledby="agent-title">
+    <div class="dialog-head">
+      <div>
+        <span class="dialog-eyebrow">AGENT / MACHINE SPEC</span>
+        <h2 id="agent-title">POST /api/summarize</h2>
+      </div>
+      <button type="button" id="agent-close" class="icon-btn" aria-label="Close agent specification">
+        <svg class="icon"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <p class="agent-intro">Structured contract for automated agents and CLI callers interacting with Distill’s serverless endpoint.</p>
+    <pre class="agent-code" id="agent-spec-pre">{
+  "endpoint": "POST /api/summarize",
+  "headers": { "Content-Type": "application/json" },
+  "request": { "url": "https://en.wikipedia.org/wiki/Overview_effect" },
+  "response_200": {
+    "title": "Overview effect",
+    "url": "https://en.wikipedia.org/wiki/Overview_effect",
+    "summary": "Concise 1–2 paragraph plain-text summary (≤ 100 words)"
+  },
+  "limits": {
+    "max_download_bytes": 3145728,
+    "fetch_timeout_ms": 14000,
+    "model_timeout_ms": 35000,
+    "max_redirects": 5,
+    "excerpt_budget_chars": 48000
+  },
+  "errors": [400, 405, 413, 415, 422, 429, 502, 503, 504]
+}</pre>
+    <div class="agent-actions">
+      <button type="button" class="pill-white-btn" id="copy-curl-btn">
+        <svg class="icon"><use href="#icon-copy"/></svg>
+        <span>Copy cURL example</span>
+      </button>
+      <button type="button" class="btn-ghost-dark" id="agent-back-human">Switch to Human view</button>
+    </div>
+  </dialog>
+</body>
+</html>
