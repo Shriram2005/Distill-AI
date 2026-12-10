@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="Distill turns the main text of a public webpage into a short, readable summary with Gemini.">
+  <title>Distill — Web summarizer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="layers" viewBox="0 0 32 32"><path d="m2 9 14-7 14 7-14 7zm0 7 4-2 10 5 10-5 4 2-14 7zm0 7 4-2 10 5 10-5 4 2-14 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m10 13.9 4-4M8.3 15.7l-1 1a3.5 3.5 0 0 1-5-5l4.5-4.5a3.5 3.5 0 0 1 5 0m0 9.6a3.5 3.5 0 0 0 5 0l4.5-4.5a3.5 3.5 0 0 0-5-5l-1 1" transform="rotate(-7 12 12)"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c1.5 6 4 8.5 10 10-6 1.5-8.5 4-10 10-1.5-6-4-8.5-10-10 6-1.5 8.5-4 10-10Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M6 2.8h8.5L19 7.5v13.7H6zM14 3v5h5M9 12h7M9 16h5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="m4 3 6 17 3-7 7-3z"/></symbol>
+</defs></svg>
+<header><div class="frame topbar">
+  <a class="brand" href="/" aria-label="Distill home"><svg><use href="#layers"/></svg>Distill</a>
+  <nav aria-label="Main"><a href="#workspace" class="current" aria-current="page">Workspace</a><button id="help-open">How it works</button></nav>
+  <span class="powered"><svg class="icon"><use href="#spark"/></svg> Powered by <b>Gemini</b></span>
+</div></header>
+<main class="frame">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-grid"></div>
+  <div class="hero-copy">
+    <span class="eyebrow"><svg class="icon"><use href="#globe"/></svg> AI WEB SUMMARIZER</span>
+    <h1 id="hero-title">Less noise.<br><em>More signal.</em></h1>
+    <p>Turn any public webpage into a clear, concise<br class="desktop-break"> summary with the help of Gemini AI.</p>
+  </div>
+  <img class="hero-art" src="/orbit.webp" alt="" width="760" height="450">
+  <i class="registration tl"></i><i class="registration tr"></i><i class="registration bl"></i><i class="registration br"></i>
+</section>
+<section id="workspace" class="workspace" aria-label="Summarizer workspace">
+  <article class="card input-card">
+    <div class="card-heading"><span class="icon-tile"><svg class="icon"><use href="#link"/></svg></span><h2>Source URL</h2></div>
+    <p class="card-desc">Paste the webpage you’d like to summarize.</p>
+    <form id="source-form" novalidate>
+      <label for="url">Webpage URL</label>
+      <div class="url-field"><svg class="icon"><use href="#globe"/></svg><input id="url" name="url" type="url" inputmode="url" placeholder="https://example.com/article" autocomplete="url" required maxlength="4096" aria-describedby="url-error"></div>
+      <p id="url-error" class="error" role="alert" hidden></p>
+      <button class="primary" id="submit" type="submit"><svg class="icon"><use href="#spark"/></svg><span>Summarize</span></button>
+    </form>
+    <div class="examples"><span>Try an example</span><button data-url="https://en.wikipedia.org/wiki/Overview_effect">Wikipedia</button><button data-url="https://science.nasa.gov/earth/facts/">NASA</button></div>
+  </article>
+  <article class="card output-card" aria-labelledby="output-title">
+    <div class="output-head"><div class="card-heading"><span class="icon-tile"><svg class="icon"><use href="#doc"/></svg></span><h2 id="output-title">Summary</h2></div>
+      <span id="status" class="status">Awaiting URL</span></div>
+    <div id="output" aria-live="polite" aria-atomic="true">
+      <div class="empty"><div class="paper-icon"><i></i><svg class="icon"><use href="#doc"/></svg></div><h3>Your summary will appear here</h3><p>Add a URL and select Summarize to get started.</p></div>
+    </div>
+  </article>
+</section>
+</main>
+<footer class="frame"><span><svg class="icon"><use href="#layers"/></svg> Distill</span><span>Web summarizer</span></footer>
+<dialog id="help"><div class="dialog-head"><h2>How it works</h2><button id="help-close" aria-label="Close">×</button></div><ol><li><b>Paste a public URL.</b> Choose a webpage with readable text, such as a news article or blog post.</li><li><b>Select Summarize.</b> Distill reads the main content and sends the extracted text to Gemini.</li><li><b>Read your summary.</b> Copy the result or open the source to explore further.</li></ol></dialog>
+</body></html>
