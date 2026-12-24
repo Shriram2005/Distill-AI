@@ -2,6 +2,11 @@
 
 A Vercel-ready web scraper that extracts the main text of a public webpage and uses Gemini to produce a summary of up to 100 words. The frontend is static HTML, CSS, and JavaScript. The same Node.js handler serves local development and Vercel.
 
+## Overview
+
+https://github.com/user-attachments/assets/105db553-6295-4f84-87c6-862bf527deac
+
+
 ## Run locally
 
 Use Node.js 22.16 or later in the 22.x series.
